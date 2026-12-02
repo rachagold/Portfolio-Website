@@ -43,7 +43,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
   const refreshInventory = async () => {
     try {
       const res = await fetch('/api/cambodia-inventory');
-      if (res.ok) {
+      if (res.ok && res.headers.get('content-type')?.includes('application/json')) {
         const data = await res.json();
         setCambodiaInventory(data.inventory || {});
       }
@@ -79,7 +79,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
 
     // Fetch sold originals once on app load
     fetch('/api/sold-originals')
-      .then(r => r.ok ? r.json() : { sold: [] })
+      .then(r => (r.ok && r.headers.get('content-type')?.includes('application/json') ? r.json() : { sold: [] }))
       .then(data => setSoldOriginalNames(data.sold || []))
       .catch(() => {}); // Fail silently — shop stays fully open if fetch fails
 

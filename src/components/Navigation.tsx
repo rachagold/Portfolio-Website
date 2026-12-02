@@ -1,24 +1,16 @@
 import React, { useState, useEffect } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { motion, AnimatePresence } from 'motion/react';
-import { ShoppingCart, Menu, X, ChevronDown } from 'lucide-react';
+import { ShoppingBag, Menu, X, ChevronDown } from 'lucide-react';
 import { useCart } from './CartProvider';
+import { OrganicCurves } from './OrganicCurves';
 import { cn } from '../lib/utils';
 
 export function Navigation() {
-  const [isScrolled, setIsScrolled] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [isPortfolioOpen, setIsPortfolioOpen] = useState(false);
   const { items, setIsCartOpen } = useCart();
   const location = useLocation();
-
-  useEffect(() => {
-    const handleScroll = () => {
-      setIsScrolled(window.scrollY > 20);
-    };
-    window.addEventListener('scroll', handleScroll);
-    return () => window.removeEventListener('scroll', handleScroll);
-  }, []);
 
   useEffect(() => {
     setIsMobileMenuOpen(false);
@@ -27,138 +19,252 @@ export function Navigation() {
 
   const cartItemCount = items.reduce((total, item) => total + item.quantity, 0);
 
-  const navLinks = [
-    { name: 'Home', path: '/' },
-    { 
-      name: 'Portfolio', 
-      path: '/portfolio/cambodia',
-      dropdown: [
-        { name: 'Cambodia', path: '/portfolio/cambodia' },
-        { name: 'Korea', path: '/portfolio/korea' },
-        { name: 'Other Countries', path: '/portfolio/other-countries' },
-        { name: 'Commissions', path: '/portfolio/commissions' },
-      ]
-    },
-    { name: 'Exhibition', path: '/exhibition' },
-    { name: 'Shop', path: '/shop' },
-    { name: 'About', path: '/about' },
-    { name: 'Contact', path: '/contact' },
+  const portfolioLinks = [
+    { name: 'Rusted Roams', path: '/portfolio/rusted-roams' },
+    { name: 'Geo Graphics', path: '/portfolio/geo-graphics' },
+    { name: 'Excess Paint', path: '/portfolio/excess-paint' },
+    { name: 'Commissions', path: '/portfolio/commissions' },
   ];
 
-  return (
-    <header className={cn(
-      "fixed top-0 left-0 right-0 z-40 transition-all duration-300",
-      isScrolled ? "bg-[#E5DCCD]/90 backdrop-blur-md py-4 shadow-sm" : "bg-transparent py-6"
-    )}>
-      <div className="max-w-7xl mx-auto px-6 flex items-center justify-between">
-        <Link to="/" className="z-50">
-          <img src="/logo.png" alt="Rachel Goldberg Art" className="h-10 w-10 rounded-full" />
-        </Link>
+  const isPortfolioActive = location.pathname.startsWith('/portfolio');
+  const isShopActive = location.pathname.startsWith('/shop');
 
-        {/* Desktop Nav */}
-        <nav className="hidden md:flex items-center gap-8">
-          {navLinks.map((link) => {
-            const isPortfolio = link.name === 'Portfolio';
-            return link.dropdown ? (
-              <div key={link.name} className="relative group" onMouseEnter={() => setIsPortfolioOpen(true)}
-                onMouseLeave={() => setIsPortfolioOpen(false)}
+  return (
+    <header className="fixed top-3 md:top-4 left-0 right-0 z-40 px-3 md:px-6 pointer-events-none">
+      {/* Floating danikabs.com-inspired 1px-bordered sticky pill bar */}
+      <div className="max-w-7xl mx-auto pointer-events-auto relative z-50">
+        <div className="h-12 md:h-[52px] px-4 md:px-7 rounded-full bg-[#F3EEE8]/92 backdrop-blur-md border border-[#6B2822] flex items-center justify-between transition-all">
+          {/* Wordmark */}
+          <Link
+            to="/"
+            className="font-display text-xl md:text-2xl tracking-[0.14em] text-[#6B2822] hover:opacity-75 transition-opacity z-50 leading-none"
+          >
+            RACHAGOLD
+          </Link>
+
+          {/* Desktop Navigation */}
+          <nav className="hidden md:flex items-center gap-7 lg:gap-9">
+            <Link
+              to="/"
+              className={cn(
+                'text-[11px] font-medium uppercase tracking-[0.16em] transition-colors',
+                location.pathname === '/'
+                  ? 'text-[#5E7A70] font-semibold underline underline-offset-4 decoration-[#79968B]'
+                  : 'text-[#2D1F1C] hover:text-[#6B2822]'
+              )}
+            >
+              Home
+            </Link>
+
+            {/* Portfolio Dropdown */}
+            <div
+              className="relative"
+              onMouseEnter={() => setIsPortfolioOpen(true)}
+              onMouseLeave={() => setIsPortfolioOpen(false)}
+            >
+              <button
+                type="button"
+                onClick={() => setIsPortfolioOpen((o) => !o)}
+                className={cn(
+                  'flex items-center gap-1 text-[11px] font-medium uppercase tracking-[0.16em] transition-colors py-3 cursor-pointer',
+                  isPortfolioActive
+                    ? 'text-[#5E7A70] font-semibold underline underline-offset-4 decoration-[#79968B]'
+                    : 'text-[#2D1F1C] hover:text-[#6B2822]'
+                )}
               >
-                <button className={cn(
-                  "flex items-center gap-1 text-sm uppercase tracking-widest transition-all cursor-pointer",
-                  isPortfolio 
-                    ? "bg-[#93312A] text-white px-5 py-2.5 rounded-full hover:bg-[#7D2924] shadow-sm transform hover:scale-105 active:scale-95" 
-                    : "text-[#2D1F1C] hover:text-[#93312A] py-2"
-                )}>
-                  {link.name} <ChevronDown className={cn("w-4 h-4 transition-transform", isPortfolioOpen && "rotate-180")} />
-                </button>
-                <AnimatePresence>
-                  {isPortfolioOpen && (
-                    <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: 10 }} className="absolute top-full left-0 w-48 bg-[#F5F0E8] shadow-lg rounded-xl overflow-hidden border border-[#93312A]/10 py-2 mt-1">
-                      {link.dropdown.map(dropLink => (
-                        <Link key={dropLink.name} to={dropLink.path} className="block px-4 py-2 text-sm text-[#2D1F1C] hover:bg-[#93312A]/5 hover:text-[#93312A] transition-colors">
+                Portfolio
+                <ChevronDown
+                  className={cn(
+                    'w-3.5 h-3.5 transition-transform duration-200',
+                    isPortfolioOpen && 'rotate-180'
+                  )}
+                />
+              </button>
+
+              <AnimatePresence>
+                {isPortfolioOpen && (
+                  <motion.div
+                    initial={{ opacity: 0, y: 6 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, y: 6 }}
+                    transition={{ duration: 0.18 }}
+                    className="absolute top-full left-1/2 -translate-x-1/2 pt-2 w-52"
+                  >
+                    <div className="bg-[#F3EEE8] border border-[#6B2822] rounded-2xl overflow-hidden divide-y divide-[#6B2822]/15">
+                      {portfolioLinks.map((dropLink) => (
+                        <Link
+                          key={dropLink.path}
+                          to={dropLink.path}
+                          className={cn(
+                            'block px-5 py-3 text-xs uppercase tracking-[0.14em] transition-colors',
+                            location.pathname === dropLink.path
+                              ? 'bg-[#6B2822]/8 text-[#5E7A70] font-medium'
+                              : 'text-[#2D1F1C] hover:bg-[#6B2822] hover:text-[#F3EEE8]'
+                          )}
+                        >
                           {dropLink.name}
                         </Link>
                       ))}
-                    </motion.div>
-                  )}
-                </AnimatePresence>
-              </div>
-            ) : (
-              <Link key={link.name} to={link.path} className={cn(
-                "text-sm uppercase tracking-widest transition-colors",
-                location.pathname === link.path ? "text-[#93312A] font-medium" : "text-[#2D1F1C] hover:text-[#93312A]",
-                isPortfolio && "bg-[#93312A] text-white px-5 py-2.5 rounded-full hover:bg-[#7D2924] shadow-sm transform hover:scale-105 active:scale-95"
-              )}>
-                {link.name}
-              </Link>
-            );
-          })}
+                    </div>
+                  </motion.div>
+                )}
+              </AnimatePresence>
+            </div>
 
-          <button onClick={() => setIsCartOpen(true)}
-            className="relative p-2 text-[#2D1F1C] hover:text-[#93312A] transition-colors cursor-pointer"
-          >
-            <ShoppingCart className="w-5 h-5" />
-            {cartItemCount > 0 && (
-              <span className="absolute top-0 right-0 bg-[#93312A] text-white text-[10px] font-bold w-4 h-4 rounded-full flex items-center justify-center">
-                {cartItemCount}
-              </span>
-            )}
-          </button>
-        </nav>
+            <Link
+              to="/exhibition"
+              className={cn(
+                'text-[11px] font-medium uppercase tracking-[0.16em] transition-colors',
+                location.pathname === '/exhibition'
+                  ? 'text-[#5E7A70] font-semibold underline underline-offset-4 decoration-[#79968B]'
+                  : 'text-[#2D1F1C] hover:text-[#6B2822]'
+              )}
+            >
+              Exhibitions
+            </Link>
 
-        {/* Mobile Toggle */}
-        <div className="flex items-center gap-4 md:hidden z-50">
-          <button onClick={() => setIsCartOpen(true)}
-            className="relative p-2 text-[#2D1F1C] cursor-pointer"
-          >
-            <ShoppingCart className="w-5 h-5" />
-            {cartItemCount > 0 && (
-              <span className="absolute top-0 right-0 bg-[#93312A] text-white text-[10px] font-bold w-4 h-4 rounded-full flex items-center justify-center">
-                {cartItemCount}
+            <Link
+              to="/shop"
+              className={cn(
+                'text-[11px] font-medium uppercase tracking-[0.16em] transition-colors',
+                isShopActive
+                  ? 'text-[#5E7A70] font-semibold underline underline-offset-4 decoration-[#79968B]'
+                  : 'text-[#2D1F1C] hover:text-[#6B2822]'
+              )}
+            >
+              Shop
+            </Link>
+
+            <Link
+              to="/about"
+              className={cn(
+                'text-[11px] font-medium uppercase tracking-[0.16em] transition-colors',
+                location.pathname === '/about'
+                  ? 'text-[#5E7A70] font-semibold underline underline-offset-4 decoration-[#79968B]'
+                  : 'text-[#2D1F1C] hover:text-[#6B2822]'
+              )}
+            >
+              About
+            </Link>
+
+            <Link
+              to="/contact"
+              className={cn(
+                'text-[11px] font-medium uppercase tracking-[0.16em] transition-colors',
+                location.pathname === '/contact'
+                  ? 'text-[#5E7A70] font-semibold underline underline-offset-4 decoration-[#79968B]'
+                  : 'text-[#2D1F1C] hover:text-[#6B2822]'
+              )}
+            >
+              Contact
+            </Link>
+          </nav>
+
+          {/* Right Controls: Cart + Mobile Menu Toggle */}
+          <div className="flex items-center gap-2 md:gap-3 z-50">
+            <button
+              type="button"
+              onClick={() => setIsCartOpen(true)}
+              aria-label="Open shopping bag"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-[#6B2822]/40 hover:border-[#6B2822] hover:bg-[#6B2822] hover:text-[#F3EEE8] text-[#6B2822] transition-colors cursor-pointer"
+            >
+              <ShoppingBag className="w-3.5 h-3.5" />
+              <span className="text-[11px] font-medium uppercase tracking-[0.12em]">
+                {cartItemCount > 0 ? cartItemCount : 'Bag'}
               </span>
-            )}
-          </button>
-          <button onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-            className="p-2 text-[#2D1F1C]"
-          >
-            {isMobileMenuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
-          </button>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
+              aria-label="Toggle menu"
+              className="md:hidden p-1.5 text-[#6B2822] hover:opacity-70 transition-opacity cursor-pointer"
+            >
+              {isMobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
+            </button>
+          </div>
         </div>
       </div>
 
-      {/* Mobile Menu */}
+      {/* Full-Screen Mobile Drawer */}
       <AnimatePresence>
         {isMobileMenuOpen && (
-          <motion.div initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: '100vh' }} exit={{ opacity: 0, height: 0 }} className="fixed inset-0 bg-[#E5DCCD] z-40 pt-24 px-6 flex flex-col gap-6 overflow-y-auto">
-            {navLinks.map((link) => {
-              const isPortfolio = link.name === 'Portfolio';
-              return (
-                <div key={link.name}>
-                  {link.dropdown ? (
-                    <div className="space-y-4">
-                      <div className={cn(
-                        "text-xl font-serif uppercase tracking-widest px-4 py-2 rounded-xl",
-                        isPortfolio ? "bg-[#93312A] text-white inline-block" : "text-[#2D1F1C]/50"
-                      )}>{link.name}</div>
-                      <div className="pl-4 space-y-4 border-l border-[#93312A]/20">
-                        {link.dropdown.map(dropLink => (
-                          <Link key={dropLink.name} to={dropLink.path} className="block text-2xl font-serif text-[#2D1F1C] hover:text-[#93312A] transition-colors">
-                            {dropLink.name}
-                          </Link>
-                        ))}
-                      </div>
-                    </div>
-                  ) : (
-                    <Link to={link.path} className={cn(
-                      "block text-2xl font-serif transition-colors",
-                      isPortfolio ? "text-[#93312A] font-bold" : "text-[#2D1F1C]"
-                    )}>
-                      {link.name}
+          <motion.div
+            initial={{ opacity: 0, y: -12 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -12 }}
+            transition={{ duration: 0.25 }}
+            className="fixed inset-0 bg-[#E5DCCD] z-30 pt-24 pb-10 px-6 flex flex-col justify-between overflow-y-auto pointer-events-auto"
+          >
+            <OrganicCurves variant="light" />
+
+            <div className="relative z-10 divide-y divide-[#6B2822]/25 border-t border-b border-[#6B2822]/25">
+              <Link
+                to="/"
+                className="block py-4 font-display text-3xl text-[#6B2822] tracking-[0.08em]"
+              >
+                Home
+              </Link>
+
+              <div className="py-4">
+                <p className="text-[11px] uppercase tracking-[0.2em] text-[#6B2822]/70 mb-3">
+                  Portfolio
+                </p>
+                <div className="grid grid-cols-2 gap-y-2.5 gap-x-4 pl-2">
+                  {portfolioLinks.map((dropLink) => (
+                    <Link
+                      key={dropLink.path}
+                      to={dropLink.path}
+                      className={cn(
+                        'font-display text-xl tracking-[0.06em] transition-colors',
+                        location.pathname === dropLink.path
+                          ? 'text-[#5E7A70]'
+                          : 'text-[#2D1F1C]'
+                      )}
+                    >
+                      {dropLink.name}
                     </Link>
-                  )}
+                  ))}
                 </div>
-              );
-            })}
+              </div>
+
+              <Link
+                to="/exhibition"
+                className="block py-4 font-display text-3xl text-[#6B2822] tracking-[0.08em]"
+              >
+                Exhibitions
+              </Link>
+              <Link
+                to="/shop"
+                className="block py-4 font-display text-3xl text-[#6B2822] tracking-[0.08em]"
+              >
+                Shop
+              </Link>
+              <Link
+                to="/about"
+                className="block py-4 font-display text-3xl text-[#6B2822] tracking-[0.08em]"
+              >
+                About
+              </Link>
+              <Link
+                to="/contact"
+                className="block py-4 font-display text-3xl text-[#6B2822] tracking-[0.08em]"
+              >
+                Contact
+              </Link>
+            </div>
+
+            <div className="relative z-10 pt-8 flex items-center justify-between text-xs uppercase tracking-[0.16em] text-[#6B2822]">
+              <span>www.rachagold.art</span>
+              <a
+                href="https://instagram.com/rachagold.art"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="underline underline-offset-4"
+              >
+                @rachagold.art
+              </a>
+            </div>
           </motion.div>
         )}
       </AnimatePresence>

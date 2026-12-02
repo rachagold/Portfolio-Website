@@ -48,7 +48,10 @@ const PRICE_MAP: Record<string, { int: number; local: number }> = {
   'Myeongdong': { int: 420, local: 420 },
 };
 
-const MOCKUP_BASE = '/images/paintings/Mock Ups';
+const getMockupBase = (series: (typeof paintings)[number]['series']) =>
+  series === 'Excess Paint'
+    ? '/images/paintings/Excess Paint/Mock Ups'
+    : '/images/paintings/Geo Graphics/Mock Ups';
 
 /**
  * Mapping of painting titles to their mockup file prefixes in the "Mock Ups" folder.
@@ -108,17 +111,18 @@ export const originalArtworks: Product[] = paintings
     let galleryImages = [p.highResImage];
 
     if (mockupPrefix) {
+      const mockupBase = getMockupBase(p.series);
       const isAltPattern = mockupPrefix.includes('OG -');
-      const og1 = isAltPattern 
-        ? `${MOCKUP_BASE}/${mockupPrefix} 1.png`
-        : `${MOCKUP_BASE}/${mockupPrefix} OG 1.png`;
+      const og1 = isAltPattern
+        ? `${mockupBase}/${mockupPrefix} 1.png`
+        : `${mockupBase}/${mockupPrefix} OG 1.png`;
       let og2 = isAltPattern
-        ? `${MOCKUP_BASE}/${mockupPrefix} 2.png`
-        : `${MOCKUP_BASE}/${mockupPrefix} OG 2.png`;
+        ? `${mockupBase}/${mockupPrefix} 2.png`
+        : `${mockupBase}/${mockupPrefix} OG 2.png`;
 
       // Special case: Phnom Aoral EP has naming inconsistency (OG 1 has space, OG 2 doesn't)
       if (p.title === 'Phnom Aoral EP') {
-        og2 = `${MOCKUP_BASE}/Phnom Aoral EP- OG 2.png`;
+        og2 = `${mockupBase}/Phnom Aoral EP- OG 2.png`;
       }
 
       // Randomize primary: Stable selection between OG 1 and OG 2 based on ID
@@ -135,6 +139,7 @@ export const originalArtworks: Product[] = paintings
       name: p.title,
       category: 'Originals',
       collection: toProductCollection(p.collection),
+      series: p.series,
       image: primaryImage,
       images: galleryImages,
       description,

@@ -1,11 +1,19 @@
 import React from 'react';
-import { BrowserRouter, Routes, Route, useLocation, Outlet, useNavigate } from 'react-router-dom';
+import {
+  BrowserRouter,
+  Routes,
+  Route,
+  Navigate,
+  useLocation,
+  Outlet,
+  useNavigate,
+} from 'react-router-dom';
 import { Layout } from './Layout';
 import { Home } from './pages/Home';
-import { Cambodia } from './pages/portfolio/Cambodia';
-import { Korea } from './pages/portfolio/Korea';
+import { RustedRoams } from './pages/portfolio/RustedRoams';
+import { GeoGraphics } from './pages/portfolio/GeoGraphics';
+import { ExcessPaint } from './pages/portfolio/ExcessPaint';
 import { Commissions } from './pages/portfolio/Commissions';
-import { OtherCountries } from './pages/portfolio/OtherCountries';
 import { Exhibition } from './pages/Exhibition';
 import { Shop } from './pages/shop/Shop';
 import { CollectionPage } from './pages/shop/CollectionPage';
@@ -23,7 +31,6 @@ function ScrollToTop() {
   const { pathname, hash } = useLocation();
   React.useEffect(() => {
     if (hash) {
-      // Wait for the page to render, then scroll to the target element
       const timer = setTimeout(() => {
         const el = document.getElementById(hash.slice(1));
         if (el) {
@@ -45,7 +52,6 @@ function LocationGate() {
   const [showSelector, setShowSelector] = React.useState(false);
 
   React.useEffect(() => {
-    // Trigger on Shop or Product Detail pages
     const isShopPath = pathname.startsWith('/shop');
     if (isShopPath && !location) {
       setShowSelector(true);
@@ -63,9 +69,7 @@ function LocationGate() {
   return (
     <>
       <Outlet />
-      <AnimatePresence>
-        {showSelector && <LocationSelector />}
-      </AnimatePresence>
+      <AnimatePresence>{showSelector && <LocationSelector />}</AnimatePresence>
     </>
   );
 }
@@ -77,12 +81,29 @@ export default function App() {
       <Routes>
         <Route path="/" element={<Layout />}>
           <Route index element={<Home />} />
-          <Route path="portfolio/cambodia" element={<Cambodia />} />
-          <Route path="portfolio/korea" element={<Korea />} />
+
+          {/* Series-first Portfolio Routes */}
+          <Route path="portfolio/rusted-roams" element={<RustedRoams />} />
+          <Route path="portfolio/geo-graphics" element={<GeoGraphics />} />
+          <Route path="portfolio/excess-paint" element={<ExcessPaint />} />
           <Route path="portfolio/commissions" element={<Commissions />} />
-          <Route path="portfolio/other-countries" element={<OtherCountries />} />
+
+          {/* Legacy country routes redirect cleanly to Geo Graphics filtered tabs */}
+          <Route
+            path="portfolio/cambodia"
+            element={<Navigate to="/portfolio/geo-graphics?region=cambodia" replace />}
+          />
+          <Route
+            path="portfolio/korea"
+            element={<Navigate to="/portfolio/geo-graphics?region=korea" replace />}
+          />
+          <Route
+            path="portfolio/other-countries"
+            element={<Navigate to="/portfolio/geo-graphics?region=other" replace />}
+          />
+
           <Route path="exhibition" element={<Exhibition />} />
-          
+
           <Route element={<LocationGate />}>
             <Route path="shop" element={<Shop />} />
             <Route path="shop/collection/:collectionSlug" element={<CollectionPage />} />
@@ -90,7 +111,7 @@ export default function App() {
             <Route path="shop/category/:categorySlug" element={<CategoryPage />} />
             <Route path="shop/:slug" element={<ProductDetail />} />
           </Route>
-          
+
           <Route path="about" element={<About />} />
           <Route path="contact" element={<Contact />} />
           <Route path="success" element={<Success />} />

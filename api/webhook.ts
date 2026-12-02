@@ -178,123 +178,58 @@ export default async function handler(req: any, res: any) {
   console.log(`[webhook] Starting processing for Session ID: ${session.id}`);
 
   try {
-    // 1. Retrieve full session payload
-    const expandedSession = await stripe.checkout.sessions.retrieve(session.id, {
-      expand: ['line_items', 'line_items.data.price.product'],
+    // 1. Get the details of the art that was bought 
+    const expandedSession = await stripe.checkout.sessions.retrieve(session.id, { 
+      expand: ['line_items', 'line_items.data.price.product'], 
     }) as any;
 
-    // 2. DEDUFICATION CHECK
-    if (expandedSession.metadata?.email_sent === 'true') {
-      console.log(`[webhook] Deduplication triggered: Session ${session.id} already processed.`);
-      return res.status(200).json({ received: true, message: 'Already processed' });
-    }
+    // --- STOP THE DUPLICATE EMAILS ---
+    // 2. Tell Stripe "Thanks!" immediately so they stop retrying.
+    res.status(200).json({ received: true });
 
-    const customerEmail = expandedSession.customer_details?.email;
-    const customerName = expandedSession.customer_details?.name || 'Valued Customer';
+    // 3. Create the email content 
+    // The  below is what fixes your red squiggle!
+    const items = expandedSession.line_items?.data.map((item: any) => ({ 
+      name: item.price.product.name, 
+      quantity: item.quantity, 
+      price: item.amount_total / 100, 
+      image: item.price.product.images?.[0] || ''
+    })) || [];
 
-    // 3. Process line items securely
-    const items = expandedSession.line_items?.data.map((li: any) => {
-      const product = li.price?.product || {};
-      let size = '';
-      let color = '';
-      if (product.description) {
-        product.description.split(' | ').forEach((p: string) => {
-          if (p.startsWith('Size: ')) size = p.replace('Size: ', '');
-          if (p.startsWith('Color: ')) color = p.replace('Color: ', '');
-        });
-      }
-      return {
-        name: product.name || 'Artwork Item',
-        quantity: li.quantity || 1,
-        price: (li.price?.unit_amount || 0) / 100,
-        size,
-        color,
-        image: product.images?.[0] || '',
-      };
-    }) || [];
-
-    const sd = expandedSession.shipping_details;
-    const shippingAddress = sd ? [
-      sd.name,
-      sd.address?.line1,
-      sd.address?.line2,
-      `${sd.address?.city || ''}${sd.address?.state ? `, ${sd.address.state}` : ''} ${sd.address?.postal_code || ''}`,
-      sd.address?.country
-    ].filter(Boolean).join('\n') : undefined;
-
-    const emailHtml = generateOrderEmailHtml({
-      customerName,
-      orderNumber: expandedSession.id.slice(-8).toUpperCase(),
-      items,
-      region: expandedSession.metadata?.region || 'International',
-      shippingAddress,
-      total: (expandedSession.amount_total || 0) / 100,
-      currency: expandedSession.currency?.toUpperCase(),
+    const orderHtml = generateOrderEmailHtml({
+      customerName: session.customer_details?.name || 'Customer',
+      orderNumber: session.id.slice(-8),
+      items: items,
+      region: 'US', 
+      total: session.amount_total! / 100
     });
 
-    // NOTE: If you are seeing 0 emails right now, ensure 'rachagold.art' is verified in Resend.
-    // If it isn't, replace the sender string below with: 'onboarding@resend.dev' to test.
-    const SENDER_EMAIL = 'Rachel Goldberg Art <thankyou@rachagold.art>';
+    // 4. Send the email to the CUSTOMER. 
+    // We use the 'idempotencyKey' to ensure they only get ONE email.
+    await resend.emails.send({
+      from: 'Rachel Goldberg Art <thankyou@rachagold.art>', 
+      to: session.customer_details?.email || '',
+      subject: 'Order Confirmation - Thank You!',
+      html: orderHtml, 
+    }, {
+      idempotencyKey: session.id 
+    });
 
-    // 4. Send Customer Email
-    if (customerEmail) {
-      try {
-        await resend.emails.send({
-          from: SENDER_EMAIL,
-          to: customerEmail,
-          subject: `Thank you for your order! [#${expandedSession.id.slice(-8).toUpperCase()}]`,
-          html: emailHtml,
-        });
-        console.log(`[webhook] Customer email dispatched to ${customerEmail}`);
-      } catch (emailErr: any) {
-        console.error(`[webhook] Resend Error (Customer Email): ${emailErr.message}`);
-      }
-    } else {
-      console.log('[webhook] No customer email found in session details.');
-    }
-
-    // 5. Send Merchant Email
-    try {
-      await resend.emails.send({
-        from: SENDER_EMAIL,
-        to: PRIMARY_EMAIL,
-        cc: CC_EMAILS,
-        subject: `[Payment Successful] Order #${expandedSession.id.slice(-8).toUpperCase()}`,
-        html: `<h2>Payment Received!</h2><p>Customer: ${customerName}</p>`,
-      });
-      console.log(`[webhook] Merchant email dispatched to ${PRIMARY_EMAIL}`);
-    } catch (merchantErr: any) {
-      console.error(`[webhook] Resend Error (Merchant Email): ${merchantErr.message}`);
-    }
-
-    // 6. Write tracking state back to Stripe metadata to lock out future retries
-    try {
-      await stripe.checkout.sessions.update(session.id, {
-        metadata: { ...expandedSession.metadata, email_sent: 'true' },
-      });
-      console.log(`[webhook] Successfully flagged session ${session.id} as processed inside Stripe.`);
-    } catch (metaErr: any) {
-      console.error(`[webhook] Failed updating tracking flag metadata: ${metaErr.message}`);
-    }
-
-    // 7. Process Vercel Blob sync
-    try {
-      for (const li of (expandedSession.line_items?.data || [])) {
-        const product = (li as any).price?.product;
-        if (product?.metadata?.category === 'Originals' && product?.name) {
-          await markOriginalSold(product.name);
-        }
-      }
-    } catch (soldErr: any) {
-      console.error(`[webhook] Vercel Blob operations failure: ${soldErr.message}`);
-    }
+    // 5. Send a separate email to YOU (the owner).
+    await resend.emails.send({
+      from: 'Rachel Goldberg Art <thankyou@rachagold.art>',
+      to: PRIMARY_EMAIL, 
+      cc: CC_EMAILS,     
+      subject: 'NEW ORDER RECEIVED: ' + session.id,
+      html: orderHtml,
+    }, {
+      idempotencyKey: `owner-notify-${session.id}` 
+    });
 
   } catch (err: any) {
-    console.error(`[webhook global execution error]: ${err.message}`);
-    // If code execution breaks inside the main pipeline, return a 500 error so Stripe attempts a healthy retry later.
-    return res.status(500).send(`Internal Webhook Processing Failure: ${err.message}`);
+    console.error('[webhook execution error]:', err.message);
+    if (!res.writableEnded) {
+      return res.status(500).send(`Internal Webhook Failure: ${err.message}`);
+    }
   }
-
-  // 8. Final Acknowledgement Response
-  return res.status(200).json({ received: true });
 }

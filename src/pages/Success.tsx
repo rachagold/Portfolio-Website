@@ -2,7 +2,8 @@ import React, { useEffect, useState } from 'react';
 import { Link, useSearchParams, useNavigate } from 'react-router-dom';
 import { useCart } from '../components/CartProvider';
 import { AnimatedSection } from '../components/AnimatedSection';
-import { ArrowRight, Instagram, Mail, Loader2 } from 'lucide-react';
+import { OrganicCurves } from '../components/OrganicCurves';
+import { ArrowRight, ArrowUpRight, Loader2 } from 'lucide-react';
 import { CartItem } from '../lib/types';
 
 export function Success() {
@@ -25,14 +26,12 @@ export function Success() {
       }
 
       try {
-        const query = sessionId 
+        const query = sessionId
           ? `session_id=${sessionId}&region=${regionParam || ''}`
           : `token=${encodeURIComponent(token!)}`;
-          
+
         const res = await fetch(`/api/verify-session?${query}`);
-        if (!res.ok) {
-          throw new Error('Verification failed');
-        }
+        if (!res.ok) throw new Error('Verification failed');
 
         const data = await res.json();
         setOrderSummary(data.items);
@@ -50,59 +49,70 @@ export function Success() {
 
   if (loading) {
     return (
-      <div className="min-h-[80vh] bg-[#E5DCCD] flex items-center justify-center">
-        <Loader2 className="w-8 h-8 text-[#93312A] animate-spin" />
+      <div className="min-h-[75vh] bg-[#E5DCCD] flex items-center justify-center">
+        <Loader2 className="w-7 h-7 text-[#6B2822] animate-spin" />
       </div>
     );
   }
 
   return (
-    <div className="min-h-[80vh] bg-[#E5DCCD] flex flex-col items-center justify-center py-20 px-6">
-      <AnimatedSection className="w-full max-w-2xl bg-white/50 backdrop-blur-md rounded-3xl p-8 md:p-12 shadow-xl border border-white/40 text-center">
-        <h1 className="text-4xl md:text-5xl font-serif text-[#2D1F1C] mb-6">
-          Thank you for supporting my art
+    <div className="relative min-h-[78vh] flex flex-col items-center justify-center py-16 px-6 overflow-hidden">
+      <OrganicCurves variant="light" className="opacity-65" />
+
+      <AnimatedSection className="relative z-10 w-full max-w-2xl bg-[#F3EEE8] rounded-3xl p-8 md:p-12 border border-[#6B2822] text-center">
+        <p className="text-[11px] uppercase tracking-[0.22em] text-[#79968B] font-medium mb-3">
+          Order Confirmed
+        </p>
+        <h1 className="font-display text-4xl md:text-5xl text-[#6B2822] leading-[0.96] mb-6">
+          Thank you for supporting <span className="font-editorial-italic text-[#2D1F1C]">my art</span>
         </h1>
 
-        {/* Dynamic Delivery Messaging */}
-        <div className="bg-[#779C91]/10 rounded-2xl p-6 mb-10 border border-[#779C91]/20">
-          <h3 className="font-serif text-xl text-[#93312A] mb-2">Delivery Information</h3>
+        <div className="bg-[#E5DCCD]/65 rounded-2xl p-6 mb-8 border border-[#6B2822]/25">
+          <h3 className="text-[11px] uppercase tracking-[0.18em] text-[#6B2822] mb-2">
+            Delivery Information
+          </h3>
           {orderRegion === 'Cambodia' ? (
-            <p className="text-[#2D1F1C]/80">
-              Delivery begins in Mid-June. You will receive a message in June to coordinate Grab delivery.
+            <p className="tight-sans text-sm text-[#2D1F1C]/80">
+              Rachel will reach out shortly via your chosen contact method to confirm payment and
+              coordinate Grab delivery or pickup in Phnom Penh.
             </p>
           ) : (
-            <p className="text-[#2D1F1C]/80">
-              Delivery begins in July. Thank you so much for your patience!
+            <p className="tight-sans text-sm text-[#2D1F1C]/80">
+              Rachel will reach out personally to confirm your order and international shipping
+              timeline. Thank you for your patience!
             </p>
           )}
         </div>
 
-        {/* Order Summary */}
         {orderSummary.length > 0 && (
-          <div className="text-left mb-10 bg-white/60 rounded-2xl p-6 shadow-sm border border-white/60">
-            <h3 className="font-serif text-2xl text-[#2D1F1C] mb-6 border-b border-[#2D1F1C]/10 pb-4">Order Summary</h3>
+          <div className="text-left mb-10 bg-[#E5DCCD]/45 rounded-2xl p-6 border border-[#6B2822]/20">
+            <h3 className="font-display text-2xl text-[#2D1F1C] mb-5 pb-3 border-b border-[#6B2822]/20">
+              Order Summary
+            </h3>
             <div className="space-y-4">
               {orderSummary.map((item, index) => (
                 <div key={index} className="flex gap-4 items-center">
-                  <div className="w-16 h-16 bg-white rounded-lg flex items-center justify-center shadow-sm overflow-hidden flex-shrink-0">
-                    <img 
-                      src={item.product.image || item.product.images?.[0] || ''} 
-                      alt={item.product.name} 
+                  <div className="w-16 h-16 bg-[#F3EEE8] rounded-xl border border-[#6B2822]/20 flex items-center justify-center overflow-hidden flex-shrink-0">
+                    <img
+                      src={item.product.image || item.product.images?.[0] || ''}
+                      alt={item.product.name}
                       className="max-w-full max-h-full object-contain p-1"
                       referrerPolicy="no-referrer"
                     />
                   </div>
                   <div className="flex-1">
-                    <h4 className="font-medium text-[#2D1F1C]">{item.product.name}</h4>
-                    <p className="text-sm text-[#2D1F1C]/60">
+                    <h4 className="font-display text-base text-[#2D1F1C]">{item.product.name}</h4>
+                    <p className="text-xs text-[#2D1F1C]/60">
                       {item.selectedSize && `Size: ${item.selectedSize}`}
-                      {item.selectedSize && item.selectedColor && ' | '}
+                      {item.selectedSize && item.selectedColor && ' · '}
                       {item.selectedColor && `Color: ${item.selectedColor}`}
                     </p>
                   </div>
                   <div className="text-right">
-                    <p className="font-medium text-[#2D1F1C]">${(item.unitPrice || item.product.price).toFixed(2)}</p>
-                    <p className="text-sm text-[#2D1F1C]/60">Qty: {item.quantity}</p>
+                    <p className="text-sm font-medium text-[#6B2822]">
+                      ${(item.unitPrice || item.product.price).toFixed(2)}
+                    </p>
+                    <p className="text-xs text-[#2D1F1C]/60">Qty: {item.quantity}</p>
                   </div>
                 </div>
               ))}
@@ -110,30 +120,31 @@ export function Success() {
           </div>
         )}
 
-        {/* Action Buttons */}
-        <div className="flex flex-col sm:flex-row gap-4 justify-center items-center mb-10">
-          <Link to="/shop" className="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-[#779C91] hover:bg-[#5E857A] text-white px-8 py-3 rounded-full transition-colors font-medium">
-            Return to Gallery <ArrowRight className="w-4 h-4" />
+        <div className="flex flex-col sm:flex-row gap-3.5 justify-center items-center mb-8">
+          <Link
+            to="/shop"
+            className="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-[#79968B] hover:bg-[#5E7A70] text-[#F3EEE8] px-7 py-3.5 rounded-full text-xs uppercase tracking-[0.18em] font-medium transition-colors"
+          >
+            Return to Shop <ArrowRight className="w-3.5 h-3.5" />
           </Link>
-          <Link to="/contact" className="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-transparent border-2 border-[#93312A] text-[#93312A] hover:bg-[#93312A] hover:text-white px-8 py-3 rounded-full transition-colors font-medium">
-            Get in Touch <Mail className="w-4 h-4" />
+          <Link
+            to="/contact"
+            className="w-full sm:w-auto inline-flex items-center justify-center gap-2 border border-[#6B2822] text-[#6B2822] hover:bg-[#6B2822] hover:text-[#F3EEE8] px-7 py-3.5 rounded-full text-xs uppercase tracking-[0.18em] font-medium transition-colors"
+          >
+            Get in Touch
           </Link>
         </div>
 
-        {/* Instagram Plug */}
-        <div className="pt-8 border-t border-[#2D1F1C]/10 flex flex-col items-center">
-          <p className="text-sm text-[#2D1F1C]/60 mb-3">Follow the journey behind the art</p>
-          <a 
-            href="https://instagram.com/rachagold.art" 
-            target="_blank" 
+        <div className="pt-6 border-t border-[#6B2822]/20 flex items-center justify-center">
+          <a
+            href="https://instagram.com/rachagold.art"
+            target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-2 text-[#2D1F1C] hover:text-[#93312A] transition-colors font-medium"
+            className="inline-flex items-center gap-1.5 text-xs uppercase tracking-[0.18em] text-[#6B2822] hover:text-[#5E7A70] transition-colors"
           >
-            <Instagram className="w-5 h-5" />
-            @rachagold.art
+            Follow @rachagold.art <ArrowUpRight className="w-3.5 h-3.5" />
           </a>
         </div>
-
       </AnimatedSection>
     </div>
   );

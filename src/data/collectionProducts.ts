@@ -12,7 +12,9 @@
 
 import { Product } from '../lib/types';
 
-const p = (folder: string, file: string) => `/images/products/${folder}/${file}`;
+const EP_FOLDERS = new Set(['Koh Rong EP', 'Phnom Aoral EP']);
+const p = (folder: string, file: string) =>
+  `/images/products/${EP_FOLDERS.has(folder) ? 'Excess Paint' : 'Geo Graphics'}/${folder}/${file}`;
 
 // Standard print sizes & prices
 const PRINT_SIZES = ['A6 (Post card)', 'A4', 'A3 (Poster)', 'A2 (Large Poster)'];

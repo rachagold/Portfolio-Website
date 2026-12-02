@@ -1,0 +1,10 @@
+Rusted Roams — Merch & Prints Folder Guide
+==========================================
+Drop your product mockups into each artwork folder using the same naming pattern as Geo Graphics:
+  - [Artwork] - All.png           (Collection cover image)
+  - [Artwork] - A4.png / A3.png / A2.png / Print 2.png
+  - [Artwork] - Post Card.png
+  - [Artwork] - Tee White.png / Tee Black.png / Tee Beige.png
+  - [Artwork] - Tote Beige.png / Tote Black.png / Tote White.png
+
+Then update src/data/collections.ts and src/data/collectionProducts.ts (or ask Antigravity to wire them up!).

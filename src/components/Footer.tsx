@@ -1,88 +1,151 @@
-import React, { useState } from 'react';
+import React from 'react';
 import { Link } from 'react-router-dom';
-import { Instagram, Mail, Globe, MessageCircle, Send } from 'lucide-react';
+import { ArrowUpRight } from 'lucide-react';
+import { cn } from '../lib/utils';
 
-export function Footer() {
-  const [email, setEmail] = useState('');
+interface FooterProps {
+  compact?: boolean;
+}
 
-  const handleSignup = (e: React.FormEvent) => {
-    e.preventDefault();
-    setEmail('');
-  };
-
+export function Footer({ compact = false }: FooterProps) {
   return (
-    <footer className="bg-[#E5DCCD] pt-20 pb-10 border-t border-[#93312A]/10">
-      <div className="max-w-7xl mx-auto px-6">
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-12 mb-16">
-          <div>
-            <Link to="/" className="text-3xl font-serif tracking-widest text-[#93312A] block mb-6">
+    <footer
+      className={cn(
+        'bg-[#E5DCCD] border-t border-[#6B2822] text-[#2D1F1C]',
+        compact ? 'px-6 md:px-10 py-12' : 'px-6 py-16 md:py-20'
+      )}
+    >
+      <div className={cn(compact ? 'w-full' : 'max-w-7xl mx-auto')}>
+        <div
+          className={cn(
+            'grid grid-cols-1 gap-10 pb-12 border-b border-[#6B2822]/25',
+            compact ? 'sm:grid-cols-2' : 'md:grid-cols-12'
+          )}
+        >
+          {/* Brand Column */}
+          <div className={compact ? 'sm:col-span-2' : 'md:col-span-5'}>
+            <Link
+              to="/"
+              className="font-display text-4xl md:text-5xl tracking-[0.1em] text-[#6B2822] block leading-none mb-4 hover:opacity-80 transition-opacity"
+            >
               RACHAGOLD
             </Link>
-            <p className="text-[#2D1F1C]/70 max-w-sm text-sm mb-4">
-              Sign up for updates on new artwork and exhibitions.
-            </p>
-            <form onSubmit={handleSignup} className="flex flex-col sm:flex-row gap-2 max-w-sm">
-              <input
-                type="email"
-                placeholder="Your email"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                className="flex-1 px-4 py-2 text-sm bg-white/80 text-[#2D1F1C] rounded placeholder:text-[#2D1F1C]/50 focus:outline-none focus:ring-2 focus:ring-[#93312A]/30"
-                required
-              />
-              <button
-                type="submit"
-                className="px-6 py-2 text-sm font-medium text-white bg-[#93312A] rounded hover:opacity-85 transition-opacity whitespace-nowrap"
-              >
-                Sign Up
-              </button>
-            </form>
-          </div>
-
-          <div>
-            <h3 className="text-lg font-serif text-[#93312A] mb-6">Location</h3>
-            <p className="text-[#2D1F1C]/70">
-              Phnom Penh,<br/>
-              Cambodia
+            <p className="tight-sans text-sm text-[#2D1F1C]/75 max-w-sm leading-relaxed">
+              Observed landscapes reimagined through{' '}
+              <span className="font-editorial-italic text-base text-[#6B2822]">modern geometry</span>.
+              Fine art, prints &amp; wearables by Rachel Goldberg — Phnom Penh, Cambodia.
             </p>
           </div>
 
-          <div>
-            <h3 className="text-lg font-serif text-[#93312A] mb-6">Contact</h3>
-            <div className="space-y-4">
-              <a href="https://instagram.com/rachagold.art" target="_blank" rel="noopener noreferrer" className="flex items-center gap-3 text-[#2D1F1C]/70 hover:text-[#93312A] transition-colors">
-                <Instagram className="w-5 h-5" />
-                <span>@rachagold.art</span>
-              </a>
-              <a href="https://wa.me/12406889866" target="_blank" rel="noopener noreferrer" className="flex items-center gap-3 text-[#2D1F1C]/70 hover:text-[#93312A] transition-colors">
-                <MessageCircle className="w-5 h-5" />
-                <span>WhatsApp</span>
-              </a>
-              <a href="https://t.me/+17459164" target="_blank" rel="noopener noreferrer" className="flex items-center gap-3 text-[#2D1F1C]/70 hover:text-[#93312A] transition-colors">
-                <Send className="w-5 h-5" />
-                <span>Telegram</span>
-              </a>
-              <a href="mailto:rachagold.art@gmail.com" className="flex items-center gap-3 text-[#2D1F1C]/70 hover:text-[#93312A] transition-colors">
-                <Mail className="w-5 h-5" />
-                <span>rachagold.art@gmail.com</span>
-              </a>
-              <a href="https://rachagold.art" target="_blank" rel="noopener noreferrer" className="flex items-center gap-3 text-[#2D1F1C]/70 hover:text-[#93312A] transition-colors">
-                <Globe className="w-5 h-5" />
-                <span>rachagold.art</span>
-              </a>
-            </div>
+          {/* Index Column */}
+          <div className={compact ? '' : 'md:col-span-3'}>
+            <h3 className="text-[11px] font-sans font-medium uppercase tracking-[0.2em] text-[#6B2822] mb-4">
+              Index
+            </h3>
+            <ul className="space-y-2.5 text-sm tight-sans">
+              <li>
+                <Link to="/portfolio/rusted-roams" className="hover:text-[#6B2822] transition-colors">
+                  Rusted Roams
+                </Link>
+              </li>
+              <li>
+                <Link to="/portfolio/geo-graphics" className="hover:text-[#6B2822] transition-colors">
+                  Geo Graphics
+                </Link>
+              </li>
+              <li>
+                <Link to="/portfolio/excess-paint" className="hover:text-[#6B2822] transition-colors">
+                  Excess Paint
+                </Link>
+              </li>
+              <li>
+                <Link to="/portfolio/commissions" className="hover:text-[#6B2822] transition-colors">
+                  Commissions
+                </Link>
+              </li>
+              <li>
+                <Link to="/exhibition" className="hover:text-[#6B2822] transition-colors">
+                  Exhibitions
+                </Link>
+              </li>
+              <li>
+                <Link to="/shop" className="hover:text-[#6B2822] transition-colors">
+                  Shop
+                </Link>
+              </li>
+              <li>
+                <Link to="/about" className="hover:text-[#6B2822] transition-colors">
+                  About
+                </Link>
+              </li>
+              <li>
+                <Link to="/contact" className="hover:text-[#6B2822] transition-colors">
+                  Contact
+                </Link>
+              </li>
+            </ul>
+          </div>
+
+          {/* Connect Column */}
+          <div className={compact ? '' : 'md:col-span-4'}>
+            <h3 className="text-[11px] font-sans font-medium uppercase tracking-[0.2em] text-[#6B2822] mb-4">
+              Connect
+            </h3>
+            <ul className="space-y-2.5 text-sm tight-sans">
+              <li>
+                <a
+                  href="https://instagram.com/rachagold.art"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1.5 hover:text-[#6B2822] transition-colors"
+                >
+                  Instagram — @rachagold.art <ArrowUpRight className="w-3.5 h-3.5 opacity-60" />
+                </a>
+              </li>
+              <li>
+                <a
+                  href="https://wa.me/12406889866"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1.5 hover:text-[#6B2822] transition-colors"
+                >
+                  WhatsApp <ArrowUpRight className="w-3.5 h-3.5 opacity-60" />
+                </a>
+              </li>
+              <li>
+                <a
+                  href="https://t.me/+17459164"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1.5 hover:text-[#6B2822] transition-colors"
+                >
+                  Telegram <ArrowUpRight className="w-3.5 h-3.5 opacity-60" />
+                </a>
+              </li>
+              <li>
+                <a
+                  href="mailto:rachagold.art@gmail.com"
+                  className="inline-flex items-center gap-1.5 hover:text-[#6B2822] transition-colors"
+                >
+                  rachagold.art@gmail.com <ArrowUpRight className="w-3.5 h-3.5 opacity-60" />
+                </a>
+              </li>
+            </ul>
           </div>
         </div>
 
-        <div className="pt-8 border-t border-[#93312A]/10 flex flex-col md:flex-row justify-between items-center gap-4 text-sm text-[#2D1F1C]/50">
-          <p>&copy; 2026 Rachel Goldberg Art</p>
-          <div className="flex gap-6">
-            <Link to="/portfolio/cambodia" className="hover:text-[#93312A] transition-colors">Portfolio</Link>
-            <Link to="/shop" className="hover:text-[#93312A] transition-colors">Shop</Link>
-            <Link to="/about" className="hover:text-[#93312A] transition-colors">About</Link>
-            <Link to="/contact" className="hover:text-[#93312A] transition-colors">Contact</Link>
-            <Link to="/exhibition" className="hover:text-[#93312A] transition-colors">Exhibition</Link>
-          </div>
+        {/* Colophon Bar — echoes bottom line of brand cards */}
+        <div className="pt-6 flex flex-wrap items-center justify-between gap-4 text-[11px] uppercase tracking-[0.18em] text-[#6B2822]/80">
+          <span>www.rachagold.art</span>
+          <span>&copy; 2026 Rachel Goldberg Art</span>
+          <a
+            href="https://instagram.com/rachagold.art"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="hover:text-[#2D1F1C] transition-colors"
+          >
+            @rachagold.art
+          </a>
         </div>
       </div>
     </footer>

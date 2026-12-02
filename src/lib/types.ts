@@ -1,3 +1,5 @@
+export type SeriesName = 'Geo Graphics' | 'Rusted Roams' | 'Excess Paint' | 'Commissions';
+
 export interface Product {
   id: string;
   slug: string;
@@ -5,6 +7,7 @@ export interface Product {
   price: number;
   category: 'Prints' | 'T-shirts' | 'Totes' | 'Originals' | 'Accessories' | 'Postcards';
   collection: 'Cambodia' | 'Korea' | 'Other';
+  series?: SeriesName;
   image: string;
   hoverImage?: string;
   images: string[];
@@ -26,10 +29,11 @@ export interface Painting {
   medium: string;
   dimensions?: string;
   description?: string;
+  series: SeriesName;
   collection: 'Cambodia' | 'Korea' | 'Commissions' | 'Other Countries' | 'Other';
   subCollection?: 'Main Series' | 'Excess Paint';
-  image: string; // Used as thumbnail
-  highResImage: string; // Used for lightbox/shop
+  image: string; // Web-optimized thumbnail
+  highResImage: string; // High-res image for Lightbox
   price?: number;
   status: 'Available' | 'Sold' | 'Commissioned';
 }

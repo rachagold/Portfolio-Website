@@ -9,3 +9,4 @@ coverage/
 .vercel
 .env*.local
 **/*.psd
+public/images/paintings/Rusted Roams/Originals/
